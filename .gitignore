@@ -1,0 +1,17 @@
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+*.local
+
+# Build and test output
+/bin/
+/dist/
+coverage.out
+coverage.html
+
+# Editors and operating systems
+.DS_Store
+.idea/
+.vscode/
+*.swp
