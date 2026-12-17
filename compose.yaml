@@ -1,0 +1,43 @@
+name: orders-api
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-orders}
+      POSTGRES_USER: ${POSTGRES_USER:-orders}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-orders}
+    ports:
+      # 5433 on the host avoids clashing with a local PostgreSQL on 5432.
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-orders} -d ${POSTGRES_DB:-orders}"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      # Override DATABASE_URL when changing the POSTGRES_* credentials below.
+      DATABASE_URL: ${DATABASE_URL:-postgres://orders:orders@db:5432/orders?sslmode=disable}
+      PORT: "8080"
+      SESSION_TTL: 24h
+      LOGIN_MAX_ATTEMPTS: "5"
+      LOGIN_WINDOW: 15m
+      # Used only when running `/app/seed` inside this container.
+      SEED_PASSWORD: ${SEED_PASSWORD:-orders-demo-pass}
+    ports:
+      - "${API_PORT:-8080}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
