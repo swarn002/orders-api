@@ -61,10 +61,7 @@ type TransitionError struct {
 }
 
 func (e *TransitionError) Error() string {
-	if e.Reason == ErrForbidden {
-		return fmt.Sprintf("%s: %s -> %s", e.Reason, e.From, e.To)
-	}
-	return fmt.Sprintf("%s: %s -> %s", e.Reason, e.From, e.To)
+	return fmt.Sprintf("%s: cannot move an order from %s to %s", e.Reason, e.From, e.To)
 }
 
 func (e *TransitionError) Unwrap() error {
