@@ -51,6 +51,26 @@ func AllStatuses() []Status {
 	return slices.Clone(allStatuses)
 }
 
+// TransitionError describes why a requested transition was rejected. It unwraps to
+// ErrInvalidTransition or ErrForbidden so callers can branch with errors.Is while
+// still having the source and target statuses for error responses.
+type TransitionError struct {
+	From   Status
+	To     Status
+	Reason error
+}
+
+func (e *TransitionError) Error() string {
+	if e.Reason == ErrForbidden {
+		return fmt.Sprintf("%s: %s -> %s", e.Reason, e.From, e.To)
+	}
+	return fmt.Sprintf("%s: %s -> %s", e.Reason, e.From, e.To)
+}
+
+func (e *TransitionError) Unwrap() error {
+	return e.Reason
+}
+
 // ParseStatus validates and normalises a status supplied by a client.
 func ParseStatus(raw string) (Status, error) {
 	status := Status(strings.ToLower(strings.TrimSpace(raw)))
@@ -129,7 +149,7 @@ func ValidateTransition(role Role, from, to Status) error {
 		if slices.Contains(transition.Roles, role) {
 			return nil
 		}
-		return fmt.Errorf("%w: %s cannot move an order from %s to %s", ErrForbidden, role, from, to)
+		return &TransitionError{From: from, To: to, Reason: ErrForbidden}
 	}
-	return fmt.Errorf("%w: %s -> %s", ErrInvalidTransition, from, to)
+	return &TransitionError{From: from, To: to, Reason: ErrInvalidTransition}
 }

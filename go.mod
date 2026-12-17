@@ -2,7 +2,11 @@ module github.com/swarn002/orders-api
 
 go 1.26.0
 
-require github.com/jackc/pgx/v5 v5.13.0
+require (
+	github.com/go-chi/chi/v5 v5.5.0
+	github.com/jackc/pgx/v5 v5.13.0
+	golang.org/x/crypto v0.62.0
+)
 
 require (
 	github.com/jackc/pgpassfile v1.0.0 // indirect
