@@ -24,7 +24,8 @@ services:
       context: .
       dockerfile: Dockerfile
     environment:
-      DATABASE_URL: postgres://${POSTGRES_USER:-orders}:${POSTGRES_PASSWORD:-orders}@db:5432/${POSTGRES_DB:-orders}?sslmode=disable
+      # Override DATABASE_URL when changing the POSTGRES_* credentials below.
+      DATABASE_URL: ${DATABASE_URL:-postgres://orders:orders@db:5432/orders?sslmode=disable}
       PORT: "8080"
       SESSION_TTL: 24h
       LOGIN_MAX_ATTEMPTS: "5"

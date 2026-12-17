@@ -7,6 +7,8 @@
 # Build and test output
 /bin/
 /dist/
+/api
+/seed
 coverage.out
 coverage.html
 
