@@ -420,7 +420,7 @@ If a caller supplies another organisation's real ID (or a random guessed UUID), 
 - `POST /orders` with a foreign `customer_id` → `404 customer_not_found`
 - List endpoints only return rows belonging to the caller's organisation
 
-Foreign and non-existent IDs produce the same response shape and message, so IDs cannot be probed. Viewer requests for foreign resources also return `404` (not `403`), which avoids confirming that a foreign row exists. At the schema level, `orders (organization_id, customer_id)` references `customers (organization_id, id)` so the database rejects cross-organisation links even if application checks were bypassed.
+Foreign and non-existent IDs produce the same response shape and message, so IDs cannot be probed. Viewer **read** requests for foreign resources also return `404` (not `403`), which avoids confirming that a foreign row exists; viewer mutations are always rejected with `403` by role middleware before any lookup. At the schema level, `orders (organization_id, customer_id)` references `customers (organization_id, id)` so the database rejects cross-organisation links even if application checks were bypassed.
 
 ---
 
